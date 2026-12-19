@@ -23,6 +23,13 @@ VISUALIZER = ("[aid1]asplit[ao][v];[v]showwaves=s=1280x720:mode=cline:rate=30:"
               "colors=0xF5A623|0xC77F10[vo]")
 
 
+def _shader_cache():
+    from flicker.paths import config_dir
+    d = config_dir() / "cache" / "shaders"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
 class MpvBackend(PlayerBackend):
     _ui_call = Signal(object)   # runs a callable on the UI thread
 
@@ -58,6 +65,9 @@ class MpvBackend(PlayerBackend):
             cursor_autohide="1000",
             cursor_autohide_fs_only="yes",
             screenshot_format="png",
+            # Compiled shaders (live upscaling, tone mapping) are kept, so they're only
+            # built the first time instead of stalling the first frames of every video.
+            gpu_shader_cache_dir=str(_shader_cache()),
             ytdl="no",
             log_handler=self._on_log,
             loglevel="warn",
@@ -344,6 +354,45 @@ class MpvBackend(PlayerBackend):
         self._set("target-colorspace-hint", mode == "passthrough")
         self._set("tone-mapping", "auto")
 
+    # Live upscaling: Anime4K GLSL shaders run in mpv's GPU renderer each frame, so a
+    # 480p-1080p anime source is redrawn sharp at the window size. Nothing is rendered
+    # ahead; the cost is a few milliseconds of GPU time per frame.
+    def set_live_upscale(self, on: bool) -> str:
+        self._upscale = on
+        return self._apply_upscale()
+
+    def _apply_upscale(self) -> str:
+        if self._mpv is None:
+            return ""
+        mode = ""
+        if getattr(self, "_upscale", False):
+            from flicker.tools import ai
+            params = self._get("video-params") or {}
+            h = int(params.get("h") or 0) if isinstance(params, dict) else 0
+            if h and h < 2160 and ai.available().get("anime4k"):
+                try:
+                    mode = ai.anime4k_mode(h)
+                    shaders = [str(ai.anime4k_shader(mode))]
+                except (OSError, ValueError) as e:
+                    log.warning("live upscaling unavailable: %s", e)
+                    mode, shaders = "", []
+            else:
+                shaders = []
+        else:
+            shaders = []
+        if shaders != getattr(self, "_shaders", []):
+            if self._set("glsl-shaders", shaders):
+                self._shaders = shaders
+        return mode
+
+    def set_smooth_motion(self, on: bool) -> None:
+        """Retime video to the display's refresh rate and blend frames on the GPU, so
+        24/30 fps footage pans without judder on 60-240 Hz screens (no frames invented)."""
+        self._set("video-sync", "display-resample" if on else "audio")
+        self._set("interpolation", bool(on))
+        if on:
+            self._set("tscale", "oversample")
+
     def screenshot(self, path: str, subtitles: bool = True) -> None:
         self._mpv.command("screenshot-to-file", path, "subtitles" if subtitles else "video")
 
@@ -388,6 +437,8 @@ class MpvBackend(PlayerBackend):
     def _on_video_params(self, _name, value) -> None:
         if value:
             self.video_size_changed.emit(int(value.get("dw", 0)), int(value.get("dh", 0)))
+            if getattr(self, "_upscale", False):
+                self._ui_call.emit(self._apply_upscale)   # pick the mode for this source
 
     def _on_file_loaded(self, _event) -> None:
         self._apply_visualizer()
@@ -413,5 +464,6 @@ def _tracks(raw) -> list[Track]:
             id=int(t.get("id", 0)), type=t.get("type", ""), title=t.get("title", "") or "",
             lang=t.get("lang", "") or "", codec=t.get("codec", "") or "",
             external=bool(t.get("external")), selected=bool(t.get("selected")),
-            album_art=bool(t.get("albumart")), channels=int(t.get("demux-channel-count", 0) or 0)))
+            album_art=bool(t.get("albumart")), channels=int(t.get("demux-channel-count", 0) or 0),
+            path=str(t.get("external-filename") or "")))
     return out

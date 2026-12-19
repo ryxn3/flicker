@@ -52,6 +52,18 @@ options · Resize · Rotate / flip (lossless for JPG) · Upscale with AI (2x–1
 info · Remove location · Privacy clean (location + camera) · Remove all metadata · Make
 slideshow video. Details of each tool are in [TOOLS.md](TOOLS.md).
 
+**AI photo tools** (run on your PC: the GPU through DirectML on Windows, the CPU on
+Linux; each model downloads once, the first time, into the settings folder's `models`):
+
+- **Remove background**: saves `Photo (no background).png` with a transparent
+  background (IS-Net, ~170 MB model).
+- **Restore old / blurry photo**: finds faces (YuNet) and rebuilds them with GFPGAN 1.4
+  (~325 MB), optionally after an AI 2x upscale of the whole photo. It sharpens blurry,
+  low-resolution and faded faces; it doesn't repair scratches or tears.
+- **Find duplicate photos**: scans a folder (and its subfolders) for exact copies, the
+  same picture resized or re-saved, or look-alikes (bursts, small edits). The best copy
+  of each group is left unticked; the rest go to the Recycle Bin only when you say so.
+
 ## Right-click menu
 
 Right-click a photo → **Shutter**. Flicker's own menu no longer appears on photos (and

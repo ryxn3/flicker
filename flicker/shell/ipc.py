@@ -20,7 +20,20 @@ def pipe_name(channel: str) -> str:
     user = getpass.getuser()
     if sys.platform == "win32":
         return rf"\\.\pipe\flicker-{channel}-{user}"
-    return f"/tmp/flicker-{channel}-{user}.sock"
+    return str(_runtime_dir() / f"flicker-{channel}.sock")
+
+
+def _runtime_dir():
+    """Linux/macOS: a folder only this user can use ($XDG_RUNTIME_DIR when there is one)."""
+    import os
+    import tempfile
+    from pathlib import Path
+    base = os.environ.get("XDG_RUNTIME_DIR")
+    if base and os.path.isdir(base):
+        return Path(base)
+    d = Path(tempfile.gettempdir()) / f"flicker-{getpass.getuser()}"
+    d.mkdir(mode=0o700, exist_ok=True)
+    return d
 
 
 PIPE = pipe_name("tools")
@@ -29,10 +42,13 @@ _STOP = b"__stop__"
 
 
 class ServerLock:
-    """A named mutex; whoever owns it is the server."""
+    """A named mutex (Windows) or a locked file (Linux/macOS); whoever owns it is the
+    server. The OS releases it when the owner exits, even after a crash."""
 
     def __init__(self, channel: str = "tools") -> None:
         self._h = None
+        self._fd = None
+        self._channel = channel
         if sys.platform == "win32":
             import ctypes
             self._k32 = ctypes.windll.kernel32
@@ -40,16 +56,40 @@ class ServerLock:
                                              f"Local\\Flicker{channel.title()}Server")
 
     def try_acquire(self) -> bool:
-        if self._h is None:
-            return True  # non-Windows: fall back to "connect first, else serve"
+        if sys.platform != "win32":
+            return self._flock()
         WAIT_OBJECT_0, WAIT_ABANDONED = 0, 0x80
         return self._k32.WaitForSingleObject(self._h, 0) in (WAIT_OBJECT_0, WAIT_ABANDONED)
+
+    def _flock(self) -> bool:
+        import fcntl
+        import os
+        if self._fd is not None:
+            return True
+        fd = os.open(_runtime_dir() / f"flicker-{self._channel}.lock", os.O_RDWR | os.O_CREAT,
+                     0o600)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            os.close(fd)
+            return False
+        self._fd = fd
+        # We're the server now: a socket file left by a crashed one is stale.
+        try:
+            os.unlink(pipe_name(self._channel))
+        except OSError:
+            pass
+        return True
 
     def release(self) -> None:
         if self._h:
             self._k32.ReleaseMutex(self._h)
             self._k32.CloseHandle(self._h)
             self._h = None
+        if self._fd is not None:
+            import os
+            os.close(self._fd)
+            self._fd = None
 
 
 def send(request: dict, timeout: float = 5.0, pipe: str | None = None) -> bool:

@@ -1,6 +1,6 @@
 [project]
 name = "flicker"
-version = "0.1.0"
+version = "0.2.0"
 description = "Flicker - a fast, simple media player and media toolbox"
 readme = "README.md"
 license = "GPL-3.0-or-later"
@@ -12,6 +12,12 @@ dependencies = [
     "pillow-heif>=0.18",        # HEIC/HEIF read+write plugin for Pillow
     "send2trash>=1.8",          # "replace original" moves the original to the Recycle Bin
     "mutagen>=1.47",            # lossless audio/MP4 tag + cover art editing (pure Python)
+    "numpy>=2",                 # subtitle sync, duplicate photos, silence detection maths
+    "pychromecast>=14",         # Cast to TV: Chromecast (DLNA TVs need nothing extra)
+    "opencv-python-headless>=4.10",  # Shutter photo restore (face finding and blending)
+    # Shutter AI photo tools (background removal, restore): GPU via DirectML on Windows
+    "onnxruntime-directml>=1.20; sys_platform == 'win32'",
+    "onnxruntime>=1.20; sys_platform != 'win32'",
     # Windows media controls (SMTC) + background media keys:
     "winrt-runtime>=2; sys_platform == 'win32'",
     "winrt-Windows.Media>=2; sys_platform == 'win32'",

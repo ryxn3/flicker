@@ -56,6 +56,14 @@ More: [TOOLS.md](TOOLS.md) (converter, editor, CLI) · [THEMES.md](THEMES.md) ·
   10-band equalizer with presets, cover art or a visualizer for music
 - Subtitles: embedded and external (SRT, ASS/SSA, VTT, SUB/IDX, PGS), auto-loaded by name,
   drag-and-drop, delay, size, font, colours, position, secondary subtitle track
+- Subtitle tools: **sync subtitles to the audio** (fixes delay and 23.976/25 fps drift
+  automatically) and, optionally, **AI subtitles** for any video (whisper.cpp on your PC,
+  in its language or translated to English)
+- **Cast to TV** (Chromecast and DLNA TVs on your network) and **GIF/WebP clips** from
+  the A-B loop or any part of the video
+- Optional extras, all off until you turn them on in **Settings → Extras**: live anime
+  upscaling while watching (Anime4K), smooth motion, a "Continue from?" prompt, and
+  update checks against this repository's releases
 - Fullscreen with auto-hiding controls, always on top, mini player, compact borderless
 - OSD messages, full keyboard shortcuts (remappable), media keys and Windows media
   controls, single-instance mode
@@ -97,6 +105,8 @@ control-bar buttons, menu items, sidebar panels, windows, shortcuts and settings
   per-clip transform, crop, speed, opacity, fades, colour and volume
 - The timeline viewer plays the real render (background-rendered chunks), so what you
   see is what you export; export to MP4/MKV/MOV/WebM in the job window
+- **Remove silence**: cuts the pauses out of a talking-head recording in one go,
+  keeping picture and sound in sync (Undo puts them back)
 - Projects saved as JSON (`.reel`). Start it with `Reel.exe`, `Flicker.exe --reel` or
   `python -m reel`. Everything in [REEL.md](REEL.md)
 
@@ -119,6 +129,19 @@ PC": click **More info → Run anyway**.
 
 Requires Windows 10 (1809) or 11, 64-bit. Sizes: installer ~240 MB (it includes the AI
 upscalers), installed ~650 MB.
+
+**Linux** (64-bit; built by GitHub Actions on Ubuntu 24.04):
+
+- **`flicker_x.y.z_amd64.deb`** for Ubuntu 24.04+, Debian 13+, Mint 22+ and similar:
+  `sudo apt install ./flicker_x.y.z_amd64.deb` (pulls in libmpv and FFmpeg). Adds
+  Flicker, Shutter and Reel to the app menu.
+- **`Flicker-x.y.z-x86_64.AppImage`** for other distributions: `chmod +x` it and run it.
+  It carries its own libmpv and FFmpeg.
+
+Then run `flicker --install-menu` once for right-click menus in Files (Nautilus, under
+*Scripts*), Dolphin and Nemo (with the AppImage this also adds the app-menu entries).
+The GPU AI video tools (upscaling, motion blur, AI subtitles) are Windows-only for now;
+Shutter's AI photo tools work on Linux too.
 
 ## Build from source
 
@@ -168,9 +191,11 @@ python3.13 -m venv .venv && .venv/bin/pip install -e .[dev]
 .venv/bin/flicker path/to/video.mp4
 ```
 
-Linux and macOS run the player, tools, themes and plugins. The right-click menu, media
-controls and installers are Windows-only for now (Windows was the first target);
-Nautilus/Dolphin/Thunar actions, MPRIS and macOS Quick Actions/Now Playing are next.
+Linux and macOS run the player, tools, themes and plugins. **Linux release build** (on
+Ubuntu 24.04, as CI does): `sudo apt install ffmpeg libmpv-dev patchelf`, then
+`pip install -e . nuitka ordered-set zstandard` and `python scripts/build_linux.py`
+(makes the .deb and the AppImage in `build/`). Linux right-click menus:
+`flicker --install-menu`. macOS packaging, MPRIS and Now Playing are still to come.
 
 ### Tests
 
@@ -337,6 +362,9 @@ tests/         pytest suite
 | Pillow, pillow-heif | Image conversion (WebP, AVIF, HEIC, ICO...), photo metadata |
 | mutagen | Lossless tag and cover-art editing (pure Python) |
 | send2trash | "Replace original" moves originals to the Recycle Bin |
+| numpy | Subtitle sync, duplicate photos |
+| pychromecast | Cast to TV (Chromecast) |
+| onnxruntime (DirectML on Windows), opencv-python-headless | Shutter's AI photo tools |
 | winrt-Windows.Media(.Playback) + deps (Windows) | Windows media controls and background media keys |
 | pytest (dev) | Tests |
 | Nuitka, Inno Setup (build) | Compiled Flicker.exe and the installer |

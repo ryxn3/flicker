@@ -42,6 +42,11 @@ def build_menu(classic: bool = False) -> MenuItem:
         MenuItem("resize", "Resize...", IMG, ("resize",)),
         rotate,
         MenuItem("upscale", "Upscale (AI)...", IMG, ("upscale",)),
+        *([] if classic else [
+            MenuItem("remove-background", "Remove background (AI)", IMG, ("remove-background",)),
+            MenuItem("restore", "Restore old / blurry photo (AI)...", IMG, ("restore",)),
+            MenuItem("duplicates", "Find duplicates in this folder...", IMG, ("duplicates",)),
+        ]),
         MenuItem("edit-info", "Edit photo info...", IMG, ("edit-info",), separator_before=True),
         MenuItem("remove-location", "Remove location", IMG, ("remove-location",)),
         MenuItem("privacy-clean", "Privacy clean (location + camera)", IMG, ("privacy-clean",)),

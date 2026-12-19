@@ -761,6 +761,17 @@ class MainWindow(QMainWindow):
         self.hwdec_action.setCheckable(True)
         self.hwdec_action.setChecked(bool(self.cfg.get("video.hwdec", True)))
         self.hwdec_action.toggled.connect(self._set_hwdec)
+        # Optional extras (Settings -> Extras); the menu items are quick on/off switches.
+        self.upscale_action = video.addAction(self.tr("Live Anime &Upscaling"))
+        self.upscale_action.setCheckable(True)
+        self.upscale_action.setChecked(bool(self.cfg.get("extras.live_upscale")))
+        self.upscale_action.toggled.connect(
+            lambda on: self._set_extra("extras.live_upscale", on))
+        self.smooth_action = video.addAction(self.tr("S&mooth Motion"))
+        self.smooth_action.setCheckable(True)
+        self.smooth_action.setChecked(bool(self.cfg.get("extras.smooth_motion")))
+        self.smooth_action.toggled.connect(
+            lambda on: self._set_extra("extras.smooth_motion", on))
         self._radio_menu(video.addMenu(self.tr("HD&R")),
                          [(self.tr("Tone-map to this display"), "tonemap"),
                           (self.tr("Pass through (HDR display)"), "passthrough")],
@@ -788,6 +799,15 @@ class MainWindow(QMainWindow):
         self.autosub_action.setCheckable(True)
         self.autosub_action.setChecked(bool(self.cfg.get("subtitles.auto_load", True)))
         self.autosub_action.toggled.connect(self._set_autosub)
+        sub.addSeparator()
+        self.sync_sub_action = sub.addAction(self.tr("S&ync Subtitles to Audio"),
+                                             self._sync_subtitles)
+        self.gen_sub_action = sub.addAction(self.tr("&Generate Subtitles (AI)..."),
+                                            self._generate_subtitles)
+        self.gen_sub_action.setVisible(bool(self.cfg.get("extras.ai_subtitles")))
+        for act in (self.sync_sub_action, self.gen_sub_action):
+            self._file_actions.append(act)
+            act.setEnabled(False)
 
         # Tools run in the separate flicker-tools helper, so a long conversion never
         # slows down playback and keeps going if the player is closed.
@@ -801,6 +821,8 @@ class MainWindow(QMainWindow):
                 (self.tr("Open in Editor..."), "edit", True),
                 (self.tr("Upscale (AI)..."), "upscale", True),
                 (self.tr("Motion Blur..."), "motion-blur", True),
+                (self.tr("Make GIF / WebP Clip..."), "clip", True),
+                (self.tr("Cast to TV..."), "cast", True),
                 (None, None, False),
                 (self.tr("Flicker Tools..."), "hub", False)):
             if label is None:
@@ -823,6 +845,8 @@ class MainWindow(QMainWindow):
 
         helpm = mb.addMenu(self.tr("&Help"))
         helpm.addAction(self.tr("&Keyboard Shortcuts"), self.show_shortcuts)
+        helpm.addAction(self.tr("Check for &Updates..."),
+                        lambda: getattr(self, "updater", None) and self.updater.check_now())
         helpm.addAction(self.tr("&About Flicker"), self.show_about)
         self._menus = [media, play, audio, video, sub, tools, view, helpm]
 
@@ -1036,6 +1060,10 @@ class MainWindow(QMainWindow):
             QTimer.singleShot(300, self.media.start)   # after the first frame is up
         # Plugins load in the background, well after the window is usable.
         QTimer.singleShot(800, lambda: self.plugins.start(self._plugin_state()))
+        # Optional update check (off unless turned on in Settings -> Extras).
+        from flicker.app.update_ui import Updater
+        self.updater = Updater(self.cfg, self, self.close)
+        QTimer.singleShot(4000, self.updater.maybe_check)
         if self._pending:
             files, self._pending = self._pending, []
             self.open_paths(files)
@@ -1047,6 +1075,8 @@ class MainWindow(QMainWindow):
         p.set_hwdec(bool(c.get("video.hwdec", True)))
         p.set_deinterlace(c.get("video.deinterlace", "auto"))
         p.set_hdr_mode(c.get("video.hdr", "tonemap"))
+        p.set_live_upscale(bool(c.get("extras.live_upscale")))
+        p.set_smooth_motion(bool(c.get("extras.smooth_motion")))
         if c.get("audio.device", "auto") != "auto":
             p.set_audio_device(c.get("audio.device"))
         self._apply_audio_filters()
@@ -1060,6 +1090,33 @@ class MainWindow(QMainWindow):
                 name, value = line.split("=", 1)
                 if not p.set_raw(name.strip().lstrip("-"), value):
                     log.warning("ignored option from settings: %s", line)
+
+    def _generate_subtitles(self) -> None:
+        if self._current and self.player:
+            from flicker.app import subtitle_tools
+            subtitle_tools.generate(self, self.cfg, self._current, self.player)
+
+    def _sync_subtitles(self) -> None:
+        if self._current and self.player:
+            from flicker.app import subtitle_tools
+            subtitle_tools.synchronize(self, self._current, self.player, self._tracks)
+
+    def _set_extra(self, key: str, on: bool) -> None:
+        self.cfg.set(key, on)
+        self.cfg.save()
+        if self.player is None:
+            return
+        if key == "extras.live_upscale":
+            mode = self.player.set_live_upscale(on)
+            if on and not mode:
+                self.player.show_osd(self.tr("Live upscaling: on (applies to videos below 4K)"))
+            else:
+                self.player.show_osd(self.tr("Live upscaling: Anime4K mode {0}").format(mode)
+                                     if on else self.tr("Live upscaling: off"))
+        elif key == "extras.smooth_motion":
+            self.player.set_smooth_motion(on)
+            self.player.show_osd(self.tr("Smooth motion: on") if on
+                                 else self.tr("Smooth motion: off"))
 
     def show_settings(self) -> None:
         from flicker.app.settings_dialog import SettingsDialog
@@ -1082,10 +1139,13 @@ class MainWindow(QMainWindow):
         for action, key in ((self.normalize_action, "audio.normalize"),
                             (self.visualizer_action, "audio.visualizer"),
                             (self.hwdec_action, "video.hwdec"),
+                            (self.upscale_action, "extras.live_upscale"),
+                            (self.smooth_action, "extras.smooth_motion"),
                             (self.autosub_action, "subtitles.auto_load")):
             action.blockSignals(True)
             action.setChecked(bool(c.get(key)))
             action.blockSignals(False)
+        self.gen_sub_action.setVisible(bool(c.get("extras.ai_subtitles")))
         self._check_group("deint", c.get("video.deinterlace", "auto"))
         self._check_group("hdr", c.get("video.hdr", "tonemap"))
         self.empty.set_recent(self.history.recent(int(c.get("general.recent_count", 15))))
@@ -1201,6 +1261,17 @@ class MainWindow(QMainWindow):
         self._remember_position()          # save where the previous file was left
         self._set_ab(None, None)
         start = self.history.resume_position(item.path) if self.cfg.get("playback.resume") else 0
+        if start and self.cfg.get("extras.resume_prompt"):
+            box = QMessageBox(QMessageBox.Icon.Question, APP_NAME,
+                              self.tr("Continue from {0}?").format(format_time(start)),
+                              parent=self)
+            box.setInformativeText(Path(item.path).name)
+            cont = box.addButton(self.tr("Continue"), QMessageBox.ButtonRole.AcceptRole)
+            box.addButton(self.tr("Start over"), QMessageBox.ButtonRole.RejectRole)
+            box.setDefaultButton(cont)
+            box.exec()
+            if box.clickedButton() is not cont:
+                start = 0
         self._resumed_at = start
         self.player.load(item.path, start=start)
 
@@ -1800,6 +1871,15 @@ class MainWindow(QMainWindow):
     def _launch_tool(self, action: str) -> None:
         from flicker.shell.menu import helper_command
         files = [self._current] if self._current and Path(self._current).is_file() else []
+        if action == "clip" and files and self.player:          # in-player tools
+            from flicker.app import clip_dialog
+            clip_dialog.make_clip(self, files[0], self._ab, self._position, self._duration,
+                                  self.player)
+            return
+        if action == "cast" and files and self.player:
+            from flicker.app import cast_dialog
+            cast_dialog.show(self, files[0], self._position, self.player)
+            return
         try:
             subprocess.Popen(helper_command() + [action] + files)
         except OSError as e:

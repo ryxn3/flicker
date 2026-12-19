@@ -386,6 +386,9 @@ class Viewer(QMainWindow):
         for op, label in OP_LABELS.items():
             rot.addAction(self.tr(label), lambda _=False, o=op: self._tool("rotate", o))
         m.addAction(self.tr("Upscale (AI)..."), lambda: self._tool("upscale"))
+        m.addAction(self.tr("Remove background (AI)"), lambda: self._tool("remove-background"))
+        m.addAction(self.tr("Restore old / blurry photo (AI)..."), lambda: self._tool("restore"))
+        m.addAction(self.tr("Find duplicate photos..."), lambda: self._tool("duplicates"))
         m.addSeparator()
         m.addAction(self.tr("Edit photo info..."), lambda: self._tool("edit-info"))
         m.addAction(self.tr("Remove location"), lambda: self._tool("remove-location"))

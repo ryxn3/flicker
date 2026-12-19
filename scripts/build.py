@@ -74,7 +74,8 @@ def step_nuitka() -> Path:
            "--include-package=shutter", "--include-package=reel",
            "--include-module=mpv", "--include-package=mutagen", "--include-package=PIL",
            "--include-package=pillow_heif", "--include-module=send2trash",
-           "--include-package=winrt", "--nofollow-import-to=pytest",
+           "--include-package=winrt", "--include-package=pychromecast",
+           "--include-package=zeroconf", "--nofollow-import-to=pytest",
            "--nofollow-import-to=tests", "--noinclude-qt-translations",
            "--include-qt-plugins=imageformats,iconengines,platforms,styles"]
     cmd += [f"--include-module={m}" for m in PLUGIN_STDLIB]

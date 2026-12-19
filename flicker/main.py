@@ -39,6 +39,8 @@ def main(argv: list[str] | None = None) -> int:
         from flicker import __version__
         print(f"Flicker {__version__}")
         return 0
+    if first == "--selftest":                          # used by the release builds' CI
+        return _selftest()
     if first in ("--help", "-h", "/?"):
         print(USAGE)
         return 0
@@ -139,6 +141,82 @@ def _hand_over_or_lock(files: list[str], enqueue: bool):
         return None
     return False
 
+
+
+
+def _selftest() -> int:
+    """Check the parts a build can lose: libmpv loads and plays, FFmpeg runs, the Qt
+    and photo libraries import. Prints one line per check; exit code 1 if any failed."""
+    import subprocess
+    ok = True
+
+    def check(name, fn):
+        nonlocal ok
+        try:
+            print(f"ok    {name}: {fn()}")
+        except Exception as e:                         # noqa: BLE001
+            ok = False
+            print(f"FAIL  {name}: {type(e).__name__}: {e}")
+
+    def mpv_check():
+        from flicker.paths import add_native_paths
+        add_native_paths()
+        import mpv
+        m = mpv.MPV(vo="null", ao="null")
+        try:
+            return m.mpv_version
+        finally:
+            m.terminate()
+
+    def ff_check():
+        from flicker.tools.ffbin import ffmpeg
+        out = subprocess.run([ffmpeg(), "-hide_banner", "-version"], capture_output=True,
+                             text=True, stdin=subprocess.DEVNULL, check=True).stdout
+        return out.split("\n")[0]
+
+    def qt_check():
+        from PySide6 import __version__ as v
+        from PySide6.QtWidgets import QApplication  # noqa: F401
+        return f"PySide6 {v}"
+
+    def photo_check():
+        import pillow_heif
+        from PIL import Image
+        return f"Pillow {Image.__version__}, pillow-heif {pillow_heif.__version__}"
+
+    def ai_check():
+        import cv2
+        import numpy
+        import onnxruntime
+        assert hasattr(cv2, "FaceDetectorYN"), "OpenCV without the face detector"
+        providers = onnxruntime.get_available_providers()
+        if sys.platform == "win32":
+            assert "DmlExecutionProvider" in providers, f"no DirectML: {providers}"
+        return (f"numpy {numpy.__version__}, OpenCV {cv2.__version__}, "
+                f"onnxruntime {onnxruntime.__version__} {providers}")
+
+    def cast_check():
+        import pychromecast
+        import zeroconf
+        return f"pychromecast loaded, zeroconf {zeroconf.__version__}"
+
+    def whisper_check():
+        from flicker.tools import subtitles
+        if sys.platform != "win32":
+            return "not bundled on this platform"
+        exe = subtitles.whisper_exe()
+        assert exe and Path(exe).is_file(), "whisper-cli missing"
+        return str(exe)
+
+    check("libmpv", mpv_check)
+    check("ffmpeg", ff_check)
+    check("qt", qt_check)
+    check("photos", photo_check)
+    check("photo AI", ai_check)
+    check("cast", cast_check)
+    check("whisper", whisper_check)
+    print("SELFTEST OK" if ok else "SELFTEST FAILED")
+    return 0 if ok else 1
 
 if __name__ == "__main__":
     sys.exit(main())

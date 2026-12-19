@@ -22,6 +22,7 @@ class Track:
     selected: bool = False
     album_art: bool = False
     channels: int = 0
+    path: str = ""          # external tracks: the file they were loaded from
 
     @property
     def label(self) -> str:
@@ -123,6 +124,11 @@ class PlayerBackend(QObject):
     def set_hwdec(self, on: bool) -> None: raise NotImplementedError
     def hwdec_in_use(self) -> str: raise NotImplementedError
     def set_hdr_mode(self, mode: str) -> None: raise NotImplementedError
+    def set_live_upscale(self, on: bool) -> str:
+        """Anime4K shaders while playing; returns the mode in use ("" = off/unavailable)."""
+        return ""
+    def set_smooth_motion(self, on: bool) -> None:
+        """Smooth out judder by resampling to the display's refresh rate."""
     def screenshot(self, path: str, subtitles: bool = True) -> None: raise NotImplementedError
 
     # --- chapters, OSD, input

@@ -48,6 +48,11 @@ REALCUGAN_MODELS = ("models-se", "models-pro")
 ANIME4K_URL = "https://github.com/bloc97/Anime4K/releases/download/v4.0.1/Anime4K_v4.0.zip"
 # The release zip has no licence file; take it from the same tag.
 ANIME4K_LICENSE_URL = "https://raw.githubusercontent.com/bloc97/Anime4K/v4.0.1/LICENSE"
+# whisper.cpp (MIT): speech-to-text for AI subtitles. The OpenBLAS CPU build; the models
+# are downloaded by Flicker itself when the feature is turned on.
+WHISPER_URL = ("https://github.com/ggml-org/whisper.cpp/releases/download/b5907/"
+               "whisper-blas-bin-x64.zip")
+WHISPER_LICENSE_URL = "https://raw.githubusercontent.com/ggml-org/whisper.cpp/master/LICENSE"
 CURL = ["curl.exe", "-fL", "--retry", "8", "--retry-all-errors", "--retry-delay", "2",
         "-A", "flicker-setup"]
 
@@ -162,11 +167,28 @@ def setup_anime4k(tmp: Path) -> None:
     (dest / "VERSION.txt").write_text(ANIME4K_URL.rsplit("/", 1)[1] + "\n")
 
 
+def setup_whisper(tmp: Path) -> None:
+    """whisper.cpp: whisper-cli.exe and its DLLs."""
+    archive = tmp / "whisper.zip"
+    _fetch(WHISPER_URL, archive)
+    _extract(archive, tmp / "whisper")
+    exe = next((tmp / "whisper").rglob("whisper-cli.exe"))
+    dest = _tool_dir("whisper")
+    _copy_program(exe, dest)
+    for f in dest.iterdir():     # only whisper-cli and the libraries it loads
+        if (f.suffix.lower() == ".exe" and f.name != "whisper-cli.exe") or \
+                f.name.lower() in ("sdl2.dll", "llama.dll", "parakeet.dll"):
+            f.unlink()
+    _fetch(WHISPER_LICENSE_URL, dest / "LICENSE.txt")
+    (dest / "VERSION.txt").write_text(WHISPER_URL.rsplit("/", 2)[1] + "\n")
+
+
 AI_TOOLS = (   # (name, file that shows it is installed, setup function)
     ("Real-ESRGAN", Path("realesrgan/realesrgan-ncnn-vulkan.exe"), setup_realesrgan),
     ("RIFE", Path("rife/rife-ncnn-vulkan.exe"), setup_rife),
     ("Real-CUGAN", Path("realcugan/realcugan-ncnn-vulkan.exe"), setup_realcugan),
     ("Anime4K", Path("anime4k/VERSION.txt"), setup_anime4k),
+    ("whisper.cpp", Path("whisper/whisper-cli.exe"), setup_whisper),
 )
 
 

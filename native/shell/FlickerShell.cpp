@@ -39,6 +39,9 @@ namespace {
 struct Node {
     std::wstring label, args, kinds;  // kinds: subset of "vai" (video/audio/image)
     bool separator = false;
+    // Explorer's Windows 11 menu tells items apart by this name: each needs its own, or a
+    // click runs the wrong item and nested submenus come up empty.
+    GUID id{};
     std::vector<std::shared_ptr<Node>> children;
 };
 
@@ -58,6 +61,26 @@ std::wstring MenuFilePath(const wchar_t* fileName) {
     return path;
 }
 
+// Diagnostics: only when %APPDATA%\Flicker\shelldebug.flag exists, append one line per
+// Explorer call to %APPDATA%\Flicker\shelldebug.log.
+void Log(const std::wstring& line) {
+    std::wstring flag = MenuFilePath(L"shelldebug.flag");
+    if (flag.empty() || GetFileAttributesW(flag.c_str()) == INVALID_FILE_ATTRIBUTES) return;
+    std::wstring path = MenuFilePath(L"shelldebug.log");
+    HANDLE h = CreateFileW(path.c_str(), FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE,
+                           nullptr, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (h == INVALID_HANDLE_VALUE) return;
+    std::wstring text = std::to_wstring(GetCurrentProcessId()) + L" " + line + L"\r\n";
+    int n = WideCharToMultiByte(CP_UTF8, 0, text.data(), static_cast<int>(text.size()),
+                                nullptr, 0, nullptr, nullptr);
+    std::string utf8(n, '\0');
+    WideCharToMultiByte(CP_UTF8, 0, text.data(), static_cast<int>(text.size()), utf8.data(), n,
+                        nullptr, nullptr);
+    DWORD written = 0;
+    WriteFile(h, utf8.data(), static_cast<DWORD>(utf8.size()), &written, nullptr);
+    CloseHandle(h);
+}
+
 std::vector<std::wstring> Split(const std::wstring& s, wchar_t sep) {
     std::vector<std::wstring> out;
     size_t start = 0;
@@ -72,6 +95,22 @@ std::vector<std::wstring> Split(const std::wstring& s, wchar_t sep) {
 std::wstring Lower(std::wstring s) {
     CharLowerBuffW(s.data(), static_cast<DWORD>(s.size()));
     return s;
+}
+
+// Stable GUID from a string (two FNV-1a 64-bit hashes), so the same item keeps its id.
+GUID HashGuid(const std::wstring& s) {
+    unsigned long long a = 0xcbf29ce484222325ULL, b = 0x84222325cbf29ce4ULL;
+    for (wchar_t c : s) {
+        a = (a ^ static_cast<unsigned long long>(c)) * 0x100000001b3ULL;
+        b = (b ^ static_cast<unsigned long long>(c) ^ 0x5bd1e995ULL) * 0x100000001b3ULL;
+    }
+    GUID g;
+    g.Data1 = static_cast<unsigned long>(a >> 32);
+    g.Data2 = static_cast<unsigned short>(a >> 16);
+    g.Data3 = static_cast<unsigned short>((a & 0x0FFF) | 0x4000);       // version 4 layout
+    for (int i = 0; i < 8; ++i) g.Data4[i] = static_cast<unsigned char>(b >> (56 - 8 * i));
+    g.Data4[0] = static_cast<unsigned char>((g.Data4[0] & 0x3F) | 0x80);  // variant bits
+    return g;
 }
 
 std::shared_ptr<Menu> Parse(const std::string& utf8) {
@@ -106,7 +145,16 @@ std::shared_ptr<Menu> Parse(const std::string& utf8) {
                 stack.resize(depth);
                 stack.back()->children.push_back(node);
                 stack.push_back(node);
+            } else {
+                continue;
             }
+            // Path of labels from the root plus the position among siblings: unique and
+            // stable while the menu file stays the same.
+            std::wstring key = menu->exe;
+            for (auto& s : stack) key += L"\x1f" + s->label;
+            if (stack.size() > 1)
+                key += L"\x1e" + std::to_wstring(stack[stack.size() - 2]->children.size());
+            node->id = HashGuid(key);
         }
     }
     return (menu->root && !menu->exe.empty()) ? menu : nullptr;
@@ -223,9 +271,14 @@ HRESULT Launch(const Menu& menu, const Node& node, IShellItemArray* items) {
     cmd += files;
     STARTUPINFOW si{sizeof(si)};
     PROCESS_INFORMATION pi{};
+    Log(L"launch " + cmd);
     if (!CreateProcessW(nullptr, cmd.data(), nullptr, nullptr, FALSE,
-                        CREATE_NO_WINDOW | CREATE_UNICODE_ENVIRONMENT, nullptr, nullptr, &si, &pi))
-        return HRESULT_FROM_WIN32(GetLastError());
+                        CREATE_NO_WINDOW | CREATE_UNICODE_ENVIRONMENT, nullptr, nullptr, &si, &pi)) {
+        DWORD err = GetLastError();
+        Log(L"launch failed " + std::to_wstring(err));
+        return HRESULT_FROM_WIN32(err);
+    }
+    Log(L"launched pid " + std::to_wstring(pi.dwProcessId));
     AllowSetForegroundWindow(pi.dwProcessId);  // let the helper's dialog come to the front
     CloseHandle(pi.hThread);
     CloseHandle(pi.hProcess);
@@ -258,15 +311,20 @@ public:
         return E_NOTIMPL;
     }
     IFACEMETHODIMP GetCanonicalName(GUID* guid) override {
-        *guid = GUID_NULL;
-        return S_OK;
+        *guid = node_ ? node_->id : GUID_NULL;
+        return node_ ? S_OK : E_NOTIMPL;
     }
     IFACEMETHODIMP GetState(IShellItemArray* items, BOOL, EXPCMDSTATE* state) override {
         *state = ECS_HIDDEN;
-        if (menu_ && node_ && Visible(*node_, SelectionKinds(*menu_, items))) *state = ECS_ENABLED;
+        std::wstring kinds = menu_ ? SelectionKinds(*menu_, items) : L"-";
+        if (menu_ && node_ && Visible(*node_, kinds)) *state = ECS_ENABLED;
+        Log(L"state " + (node_ ? node_->label : L"?") + L" items=" + (items ? L"yes" : L"null") +
+            L" kinds=" + kinds + L" -> " + (*state == ECS_ENABLED ? L"shown" : L"hidden"));
         return S_OK;
     }
     IFACEMETHODIMP Invoke(IShellItemArray* items, IBindCtx*) override {
+        Log(L"invoke " + (node_ ? node_->label : L"?") + L" items=" + (items ? L"yes" : L"null") +
+            L" paths=" + std::to_wstring(Paths(items).size()));
         if (!menu_ || !node_ || !node_->children.empty()) return S_OK;
         return Launch(*menu_, *node_, items);
     }
@@ -323,6 +381,7 @@ private:
 
 IFACEMETHODIMP Command::EnumSubCommands(IEnumExplorerCommand** out) {
     *out = nullptr;
+    Log(L"enum " + (node_ ? node_->label : L"?"));
     if (!menu_ || !node_ || node_->children.empty()) return E_NOTIMPL;
     ComPtr<EnumCommands> e;
     HRESULT hr = Microsoft::WRL::MakeAndInitialize<EnumCommands>(&e, menu_, *node_);

@@ -112,20 +112,36 @@ int wmain(int argc, wchar_t** argv) {
         g_invoke = argv[3];
         first = 4;
     }
-    HMODULE dll = LoadLibraryW(argv[1]);
-    if (!dll) { fwprintf(stderr, L"cannot load %s\n", argv[1]); return 1; }
-    auto getClass = reinterpret_cast<HRESULT(STDAPICALLTYPE*)(REFCLSID, REFIID, void**)>(
-        GetProcAddress(dll, "DllGetClassObject"));
+    // "--com" instead of a DLL path: create the classes through COM, i.e. the registered
+    // Windows 11 menu package's out-of-process surrogate, the way Explorer does.
+    bool viaCom = std::wstring(argv[1]) == L"--com";
     std::vector<ComPtr<IExplorerCommand>> roots;
-    for (auto& clsid : kClsids) {      // Flicker's menu, then Shutter's
-        ComPtr<IClassFactory> factory;
-        ComPtr<IExplorerCommand> root;
-        if (!getClass || FAILED(getClass(clsid, IID_PPV_ARGS(&factory))) ||
-            FAILED(factory->CreateInstance(nullptr, IID_PPV_ARGS(&root)))) {
-            fwprintf(stderr, L"cannot create command\n");
-            return 1;
+    if (viaCom) {
+        for (auto& clsid : kClsids) {
+            ComPtr<IExplorerCommand> root;
+            HRESULT hr = CoCreateInstance(clsid, nullptr, CLSCTX_LOCAL_SERVER, IID_PPV_ARGS(&root));
+            if (FAILED(hr)) {
+                fwprintf(stderr, L"cannot create command through COM: 0x%08lx\n",
+                         static_cast<unsigned long>(hr));
+                return 1;
+            }
+            roots.push_back(root);
         }
-        roots.push_back(root);
+    } else {
+        HMODULE dll = LoadLibraryW(argv[1]);
+        if (!dll) { fwprintf(stderr, L"cannot load %s\n", argv[1]); return 1; }
+        auto getClass = reinterpret_cast<HRESULT(STDAPICALLTYPE*)(REFCLSID, REFIID, void**)>(
+            GetProcAddress(dll, "DllGetClassObject"));
+        for (auto& clsid : kClsids) {      // Flicker's menu, then Shutter's
+            ComPtr<IClassFactory> factory;
+            ComPtr<IExplorerCommand> root;
+            if (!getClass || FAILED(getClass(clsid, IID_PPV_ARGS(&factory))) ||
+                FAILED(factory->CreateInstance(nullptr, IID_PPV_ARGS(&root)))) {
+                fwprintf(stderr, L"cannot create command\n");
+                return 1;
+            }
+            roots.push_back(root);
+        }
     }
     std::vector<PCIDLIST_ABSOLUTE> pidls;
     for (int i = first; i < argc; ++i) {

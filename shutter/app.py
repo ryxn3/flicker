@@ -180,6 +180,28 @@ class ShutterApp:
             dlg.setWindowIcon(app_icon())
             if self._exec(dlg):
                 self._submit(tasks.upscale(dlg.files, **dlg.values()))
+        elif action == "remove-background":
+            self._submit(tasks.remove_background(photos))
+        elif action == "restore":
+            box = QMessageBox(QMessageBox.Icon.Question, "Shutter",
+                              self.tr("Restore old or blurry photo"))
+            box.setInformativeText(self.tr(
+                "Faces are rebuilt with AI (GFPGAN). Also sharpen the whole photo with an "
+                "AI 2x upscale? (The first time, the AI models download: about 330 MB.)"))
+            yes = box.addButton(self.tr("Faces + sharpen 2x"), QMessageBox.ButtonRole.AcceptRole)
+            faces = box.addButton(self.tr("Faces only"), QMessageBox.ButtonRole.AcceptRole)
+            box.addButton(QMessageBox.StandardButton.Cancel)
+            self._dialogs += 1
+            try:
+                box.exec()
+            finally:
+                self._dialogs -= 1
+            if box.clickedButton() in (yes, faces):
+                self._submit(tasks.restore(photos, sharpen=box.clickedButton() is yes))
+        elif action == "duplicates":
+            from shutter.duplicates_ui import DuplicatesWindow
+            folder = str(Path(photos[0]).parent)
+            self._show_modeless(DuplicatesWindow(folder))
         elif action in ("remove-location", "privacy-clean"):
             self._submit(tasks.remove_location(photos, camera=action == "privacy-clean"))
         elif action == "strip":

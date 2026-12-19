@@ -45,6 +45,7 @@ class SettingsDialog(QDialog):
             self.tabs.addTab(self._plugins_tab(), self.tr("Plugins"))
         if sys.platform == "win32":
             self.tabs.addTab(self._integration(), self.tr("Integration"))
+        self.tabs.addTab(self._extras(), self.tr("Extras"))
         self.tabs.addTab(self._advanced(), self.tr("Advanced"))
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok |
                                    QDialogButtonBox.StandardButton.Cancel |
@@ -810,6 +811,38 @@ class SettingsDialog(QDialog):
         self.menu_status.setText(self._menu_text(classic.is_installed()))
 
     # ------------------------------------------------------------------ advanced
+    def _extras(self) -> QWidget:
+        """Optional features: all off until turned on here."""
+        from flicker.tools import subtitles
+        intro = QLabel(self.tr("Optional features. They are off unless you turn them on."))
+        intro.setWordWrap(True)
+        models = [(m.label, m.key) for m in subtitles.WHISPER_MODELS.values()]
+
+        def note(text: str) -> QLabel:
+            lab = QLabel(text)
+            lab.setWordWrap(True)
+            lab.setStyleSheet("color: palette(placeholder-text); margin-left: 22px;")
+            return lab
+        return self._page(
+            intro,
+            self._check("extras.live_upscale", self.tr("Live anime upscaling while watching")),
+            note(self.tr("Anime4K sharpens anime and cartoons to your window size as they "
+                         "play, on the GPU. Also in the Video menu.")),
+            self._check("extras.smooth_motion", self.tr("Smooth motion")),
+            note(self.tr("Plays video in step with your screen's refresh rate and blends "
+                         "frames, so pans don't judder on 60-240 Hz screens. It doesn't "
+                         "invent new frames (use Motion blur / Reel for that).")),
+            self._check("extras.ai_subtitles", self.tr("AI subtitles (Subtitle menu)")),
+            note(self.tr("Writes subtitles from the speech, and can translate to English, "
+                         "on this PC. The speech model downloads the first time you use it.")),
+            (self.tr("Subtitle model"), self._combo("extras.whisper_model", models)),
+            self._check("extras.auto_update", self.tr("Check for updates once a day")),
+            note(self.tr("Asks GitHub for a newer Flicker and offers to install it. "
+                         "Nothing downloads without asking.")),
+            self._check("extras.resume_prompt", self.tr(
+                "Ask before resuming (\"Continue from 23:41?\")")),
+            note(self.tr("Instead of jumping straight to where you stopped.")))
+
     def _advanced(self) -> QWidget:
         opts = QPlainTextEdit(self._get("advanced.mpv_options") or "")
         opts.setPlaceholderText("# one per line, e.g.\nvideo-sync=display-resample\n"

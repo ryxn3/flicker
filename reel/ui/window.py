@@ -283,6 +283,7 @@ class MainWindow(QMainWindow):
         act(e, "split", "&Split at playhead", self.split_playhead, ["Ctrl+B", "Ctrl+\\"])
         act(e, "ripple", "Ripple &delete", self.ripple_delete_selected, "Delete")
         act(e, "lift", "Delete leaving a &gap", self.lift_selected, "Backspace")
+        act(e, "silence", "Remove &silence...", self.remove_silence)
         act(e, "enable", "Enable / disable clips", self.toggle_enabled, "D")
         act(e, "link", "&Link / unlink", self.toggle_link, "Ctrl+Alt+L")
         e.addSeparator()
@@ -887,6 +888,53 @@ class MainWindow(QMainWindow):
             self.commit("Split at playhead")
         else:
             self.status("Nothing to split at the playhead.")
+
+    def remove_silence(self) -> None:
+        """Cut the quiet parts of the selected clips (or of every sound clip)."""
+        from PySide6.QtWidgets import QInputDialog
+        from reel import silence
+        chosen = self.selected_clips() or self.project.clips()
+        clips = silence.sound_clips(self.project, chosen)
+        if not clips:
+            self.status("No clips with sound to check.")
+            return
+        levels = [("Normal (quieter than -35 dB for 0.6 s)", -35.0, 0.6),
+                  ("Only long pauses (1.2 s)", -35.0, 1.2),
+                  ("Aggressive (-30 dB, 0.35 s)", -30.0, 0.35),
+                  ("Noisy recording (-25 dB, 0.6 s)", -25.0, 0.6)]
+        what = "the selected clips" if self.selected else "the whole timeline"
+        name, ok = QInputDialog.getItem(self, "Remove silence",
+                                        f"Cut the quiet parts out of {what}.\n"
+                                        "Everything after each cut moves left (Undo puts it back).",
+                                        [lv[0] for lv in levels], 0, False)
+        if not ok:
+            return
+        _, db, secs = next(lv for lv in levels if lv[0] == name)
+        paths = {}
+        for c in clips:
+            m = self.project.media_by_id(c.media)
+            if m is not None and Path(m.path).exists():
+                paths[m.id] = m.path
+        self.status("Listening for silence...")
+
+        def work():
+            return {mid: silence.detect(p, db, secs, os.path.getmtime(p))
+                    for mid, p in paths.items()}
+
+        def done(res) -> None:
+            if isinstance(res, Exception):
+                self.status(f"Couldn't check the sound: {res}")
+                return
+            ranges = silence.timeline_ranges(self.project, clips, res)
+            if not ranges:
+                self.status("No silence found.")
+                return
+            removed = silence.cut_ranges(self.project, ranges)
+            self.selected = set()
+            self.commit("Remove silence")
+            self.status(f"Removed {len(ranges)} quiet parts "
+                        f"({removed / self.project.fps:.1f} s).")
+        run_in_thread(work, done)
 
     def lift_selected(self) -> None:
         if self.selected_transition:

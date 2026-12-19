@@ -66,6 +66,7 @@ All panels are resizable (drag the dividers).
 | **Tracks** | +V / +A, or right-click a track header (add, rename, delete). Header buttons: hide (◉) or mute (M), solo (S), lock (L) |
 | **Undo** | Ctrl+Z / Ctrl+Shift+Z (or Ctrl+Y), unlimited within a session |
 | **Disable** | D turns selected clips off without deleting them |
+| **Remove silence** | Edit → Remove silence: finds the quiet parts of the selected clips (or the whole timeline) and cuts them out of every unlocked track, closing the gaps so picture and sound stay in sync. Cuts only where all chosen clips are quiet, and leaves 0.15 s at each end so words aren't clipped. Four levels, from long pauses only to aggressive |
 
 ### Transitions
 

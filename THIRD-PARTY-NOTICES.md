@@ -19,7 +19,19 @@ bundle the components below; their licenses apply to them.
 | **RIFE ncnn Vulkan** (model rife-v4.6) | AI frame interpolation (motion blur) | MIT | https://github.com/nihui/rife-ncnn-vulkan · RIFE: https://github.com/hzwer/Practical-RIFE |
 | **Real-CUGAN ncnn Vulkan** (models-se, models-pro) | Anime upscaling | MIT | https://github.com/nihui/realcugan-ncnn-vulkan · Real-CUGAN: https://github.com/bilibili/ailab |
 | **Anime4K** v4.0.1 (GLSL shaders) | Fast anime upscaling (FFmpeg libplacebo) | MIT | https://github.com/bloc97/Anime4K |
+| **whisper.cpp** (b5907, CPU/OpenBLAS build) | AI subtitles | MIT | https://github.com/ggml-org/whisper.cpp |
+| **Whisper models** (ggml base, large-v3-turbo; downloaded when first used) | AI subtitles | MIT (OpenAI Whisper) | https://huggingface.co/ggerganov/whisper.cpp |
+| **ONNX Runtime** (DirectML on Windows) | Shutter AI photo tools | MIT | https://github.com/microsoft/onnxruntime |
+| **OpenCV** (opencv-python-headless) | Photo restore (faces) | Apache-2.0 | https://github.com/opencv/opencv-python |
+| **IS-Net** model `isnet-general-use` (downloaded when first used) | Remove background | Apache-2.0 | https://github.com/xuebinqin/DIS · file from https://github.com/danielgatis/rembg |
+| **GFPGAN 1.4** (ONNX, downloaded when first used) | Photo restore | Apache-2.0 (code; model per Tencent ARC's terms) | https://github.com/TencentARC/GFPGAN · ONNX: https://github.com/facefusion/facefusion-assets |
+| **YuNet** face detector (downloaded when first used) | Photo restore | MIT | https://github.com/opencv/opencv_zoo |
+| **NumPy** | Subtitle sync, duplicates | BSD-3-Clause | https://numpy.org |
+| **PyChromecast** (+ zeroconf, protobuf, casttube) | Cast to TV | MIT (zeroconf: LGPL-2.1+; protobuf: BSD-3) | https://github.com/home-assistant-libs/pychromecast |
 | **ncnn** (inside the three ncnn tools above) | Neural network runtime (Vulkan) | BSD-3-Clause | https://github.com/Tencent/ncnn |
+
+On Linux the .deb uses the distribution's libmpv and FFmpeg, and the AppImage carries
+Ubuntu 24.04's (same licenses, sources from Ubuntu).
 
 Flicker's choice of anime engines follows [Video2X](https://github.com/k4yt3x/video2x)
 (AGPL-3.0). No Video2X code or files are included: the engines come from their own projects

@@ -44,6 +44,17 @@ def parse(argv: list[str]) -> dict:
 
 
 def _manage(flag: str) -> int:
+    if sys.platform.startswith("linux"):
+        from flicker.shell import linux_menu
+        if flag == "--install-menu":
+            for line in linux_menu.install():
+                print(line)
+        elif flag == "--uninstall-menu":
+            linux_menu.uninstall()
+            print("Flicker and Shutter menus removed.")
+        else:
+            print("installed" if linux_menu.is_installed() else "not installed")
+        return 0
     from flicker.shell import classic
     from flicker.shell.menu import write_menu_file
     try:                      # photos have Shutter's menu; it comes and goes with Flicker's

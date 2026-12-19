@@ -32,6 +32,17 @@ def add_native_paths() -> None:
     mpv_dir = vendor_dir() / "mpv"
     if mpv_dir.is_dir():
         os.environ["PATH"] = str(mpv_dir) + os.pathsep + os.environ.get("PATH", "")
+    if sys.platform.startswith("linux"):
+        # The AppImage carries its own libmpv; find_library only looks in the system's
+        # library folders, so point it at the bundled one.
+        bundled = sorted(mpv_dir.glob("libmpv.so*")) if mpv_dir.is_dir() else []
+        if bundled:
+            import ctypes.util
+            original = ctypes.util.find_library
+
+            def find_library(name: str, _orig=original, _lib=str(bundled[0])):
+                return _lib if name == "mpv" else _orig(name)
+            ctypes.util.find_library = find_library
 
 
 def config_dir() -> Path:

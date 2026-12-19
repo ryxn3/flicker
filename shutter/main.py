@@ -14,6 +14,7 @@ from pathlib import Path
 
 ACTIONS_WITH_PARAM = {"convert", "rotate"}
 ACTIONS = ACTIONS_WITH_PARAM | {"view", "edit", "edit-info", "resize", "upscale",
+                                "remove-background", "restore", "duplicates",
                                 "convert-dialog", "remove-location", "privacy-clean", "strip",
                                 "info", "slideshow", "settings", "jobs"}
 

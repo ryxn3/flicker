@@ -40,6 +40,15 @@ DEFAULTS: dict[str, Any] = {
            "theme": "flicker-dark", "theme_follow_system": False,
            "theme_light": "flicker-light", "theme_dark": "flicker-dark"},
     "advanced": {"mpv_options": "", "debug_log": False},
+    # Optional features, all off until turned on in Settings -> Extras.
+    "extras": {"live_upscale": False,      # Anime4K shaders while playing
+               "ai_subtitles": False,      # Whisper speech-to-text (model downloaded on use)
+               "whisper_model": "turbo",   # "base" (fast, 148 MB) or "turbo" (accurate)
+               "auto_update": False,       # check GitHub releases at start-up
+               "update_skip": "",          # a version the user chose to skip
+               "update_checked": 0,        # last check (unix time; once a day)
+               "smooth_motion": False,     # display-resample + interpolation
+               "resume_prompt": False},    # ask "Continue from 23:41?" instead of jumping
     "plugins": {"enabled": {}, "approved": {}, "settings": {}, "shortcuts": {}},
     "shortcuts": {},          # action id -> ["Ctrl+X", ...] overrides
 }
