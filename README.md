@@ -127,8 +127,8 @@ Download from the [**Releases**](https://github.com/ryxn3/flicker/releases/lates
 The programs aren't code-signed yet, so Windows SmartScreen may say it "protected your
 PC": click **More info → Run anyway**.
 
-Requires Windows 10 (1809) or 11, 64-bit. Sizes: installer ~240 MB (it includes the AI
-upscalers), installed ~650 MB.
+Requires Windows 10 (1809) or 11, 64-bit. Sizes: installer ~320 MB (it includes the AI
+upscalers and photo AI), installed ~1 GB.
 
 **Linux** (64-bit; built by GitHub Actions on Ubuntu 24.04):
 
