@@ -180,6 +180,8 @@ namespace FlickerWebSetup
             if (cancelled) return;
             string dir = Path.Combine(Path.GetTempPath(), "FlickerWebSetup");
             Directory.CreateDirectory(dir);
+            foreach (var old in Directory.GetFiles(dir, "Flicker-*-setup.exe"))
+                TryDelete(old);                         // left by an earlier, interrupted run
             target = Path.Combine(dir, release.AssetName);
             title.Text = "Installing Flicker " + release.Tag.TrimStart('v');
             status.Text = "Downloading " + Mb(0) + " of " + Mb(release.Size) + "...";
@@ -270,9 +272,17 @@ namespace FlickerWebSetup
             return (bytes / 1048576.0).ToString("0") + " MB";
         }
 
+        // The installer can hold its own file open for a moment after it exits.
         static void TryDelete(string path)
         {
-            try { if (path != null) File.Delete(path); } catch { }
+            if (path == null) return;
+            for (int i = 0; i < 20; i++)
+            {
+                try { File.Delete(path); return; }
+                catch (IOException) { Thread.Sleep(500); }
+                catch (UnauthorizedAccessException) { Thread.Sleep(500); }
+                catch { return; }
+            }
         }
     }
 
