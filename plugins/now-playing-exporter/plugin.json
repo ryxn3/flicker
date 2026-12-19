@@ -1,0 +1,10 @@
+{
+  "id": "now-playing-exporter",
+  "name": "Now Playing Exporter",
+  "version": "1.1.0",
+  "author": "Flicker",
+  "description": "Writes the title of what's playing to a text file, for example to show it in OBS while streaming. Choose the file and the format in its plugin settings.",
+  "min_flicker_version": "0.1",
+  "permissions": ["files"],
+  "entry": "main.py"
+}

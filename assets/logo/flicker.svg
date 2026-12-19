@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Flicker</title>
+  <!-- Flicker logo: a rounded play triangle with a flame inside - "play" plus the
+       flicker of a light. Flat, two colours, transparent background.
+         amber #F5A623 = the brand accent (also the default theme's accent)
+         cream #FFF3DA = the flame; reads on both dark and light backgrounds
+       Hand-written. Icons (.ico/.icns/PNG) are generated from this by
+       scripts/make_icons.py; 16-32 px sizes use flicker-small.svg instead. -->
+
+  <!-- Play triangle with round corners: corners at (146,100), (146,412), (434,256),
+       grown outward by a 40 px radius. Written as plain lines and arcs (no stroke
+       tricks), so every SVG renderer draws it the same. -->
+  <path fill="#F5A623"
+        d="M106 100 L106 412 A40 40 0 0 0 165.1 447.2 L453.1 291.2
+           A40 40 0 0 0 453.1 220.8 L165.1 64.8 A40 40 0 0 0 106 100 Z"/>
+
+  <!-- Flame: a teardrop with a flicked inner curl, sitting near the triangle's
+       visual centre. -->
+  <path fill="#FFF3DA"
+        d="M226 160
+           C 244 206, 304 238, 302 296
+           C 300 340, 266 366, 228 366
+           C 190 366, 158 340, 160 298
+           C 162 266, 182 248, 194 224
+           C 200 248, 212 262, 228 266
+           C 218 232, 214 196, 226 160 Z"/>
+</svg>

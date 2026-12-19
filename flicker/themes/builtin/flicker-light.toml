@@ -1,0 +1,29 @@
+# Flicker Light - clean light theme with the same amber accent.
+[theme]
+name = "Flicker Light"
+author = "Flicker"
+description = "Bright and clean, with the Flicker amber accent."
+dark = false
+
+[colors]
+window      = "#F4F4F5"
+surface     = "#FFFFFF"
+surface_alt = "#EAEAEC"
+text        = "#1C1C1E"
+text_muted  = "#5E5E66"
+accent      = "#E8930C"
+accent_text = "#1A1A1A"
+border      = "#D4D4D8"
+video       = "#000000"
+seek_groove = "#CFCFD4"
+seek_played = "#C77A06"    # darker amber: 3:1 against the light background
+seek_handle = "#C77A06"
+focus       = "#B86E00"
+danger      = "#C62828"
+
+[shape]
+radius = 6
+
+[icons]
+set = "rounded"
+color = "#2C2C30"

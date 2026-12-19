@@ -1,0 +1,40 @@
+# High Contrast - for accessibility: pure black and white, yellow highlights,
+# thick borders, a cyan focus ring and bigger text, icons and seek bar.
+[theme]
+name = "High Contrast"
+author = "Flicker"
+description = "Maximum contrast, thick borders, large controls and a visible focus ring."
+dark = true
+
+[colors]
+window      = "#000000"
+surface     = "#000000"
+surface_alt = "#1A1A1A"
+text        = "#FFFFFF"
+text_muted  = "#E0E0E0"
+accent      = "#FFFF00"
+accent_text = "#000000"
+border      = "#FFFFFF"
+video       = "#000000"
+seek_groove = "#8C8C8C"
+seek_played = "#FFFF00"
+seek_handle = "#FFFFFF"
+focus       = "#00FFFF"
+danger      = "#FF7070"
+
+[font]
+size = 11
+
+[shape]
+radius = 2
+border_width = 2
+
+[icons]
+set = "rounded"
+color = "#FFFFFF"
+size = 24
+
+[seekbar]
+height = 8
+handle = "circle"
+handle_size = 18

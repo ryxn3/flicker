@@ -1,0 +1,50 @@
+[project]
+name = "flicker"
+version = "0.1.0"
+description = "Flicker - a fast, simple media player and media toolbox"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+requires-python = ">=3.12"
+dependencies = [
+    "PySide6-Essentials>=6.7",  # UI toolkit (Qt 6); Essentials avoids ~400 MB of unused Qt add-ons
+    "python-mpv>=1.0.7",        # ctypes binding to libmpv (the playback engine)
+    "Pillow>=11.3",             # image conversion/resizing (incl. WebP, AVIF, ICO)
+    "pillow-heif>=0.18",        # HEIC/HEIF read+write plugin for Pillow
+    "send2trash>=1.8",          # "replace original" moves the original to the Recycle Bin
+    "mutagen>=1.47",            # lossless audio/MP4 tag + cover art editing (pure Python)
+    # Windows media controls (SMTC) + background media keys:
+    "winrt-runtime>=2; sys_platform == 'win32'",
+    "winrt-Windows.Media>=2; sys_platform == 'win32'",
+    "winrt-Windows.Media.Playback>=2; sys_platform == 'win32'",
+    "winrt-Windows.Foundation>=2; sys_platform == 'win32'",
+    "winrt-Windows.Storage.Streams>=2; sys_platform == 'win32'",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",   # unit tests
+]
+
+[project.scripts]
+flicker = "flicker.main:main"
+shutter-cli = "shutter.cli:entry"             # photo tools on the command line
+
+[project.gui-scripts]
+flicker-tools = "flicker.shell.helper:main"   # right-click helper (no console window)
+flicker-player = "flicker.main:main"          # player without a console window
+shutter = "shutter.main:main"                 # Shutter photo viewer (no console window)
+reel = "reel.main:main"                       # Reel timeline video editor (no console window)
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["flicker*", "shutter*", "reel*"]
+
+[tool.setuptools.package-data]
+"flicker.themes" = ["builtin/*.toml", "example/*.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]

@@ -1,0 +1,94 @@
+# =============================================================================
+#  Example Flicker theme - copy this file to make your own.
+#
+#  Where to put it:
+#    Windows:  %APPDATA%\Flicker\themes\my-theme.toml
+#              (or a folder: %APPDATA%\Flicker\themes\my-theme\theme.toml - use a
+#               folder when your theme has its own icons or a stylesheet file)
+#    macOS:    ~/Library/Application Support/Flicker/themes/
+#    Linux:    ~/.config/flicker/themes/
+#
+#  The file name (or folder name) becomes the theme id. Then open
+#  Settings > Themes, click "Reload themes" and pick it. Changes show up
+#  immediately; no restart needed.
+#
+#  Every setting is optional. Anything you leave out comes from the theme named
+#  in "extends" (or from Flicker Dark if there is no "extends").
+# =============================================================================
+
+[theme]
+name = "Sunset"                    # shown in the theme picker
+author = "Your Name"
+description = "Warm purple and orange. An example theme to copy."
+extends = "flicker-dark"           # start from another theme's values (its id)
+dark = true                        # tells Flicker (and plugins) this is a dark theme
+
+# ---------------------------------------------------------------------------
+# Colors, as "#RRGGBB" (or "#RRGGBBAA" with transparency).
+# Tip: keep "text" on "window"/"surface" at a contrast ratio of 4.5:1 or more.
+# ---------------------------------------------------------------------------
+[colors]
+window      = "#231A2B"    # main window and dialog background
+surface     = "#2E2238"    # inputs, lists, menus, buttons
+surface_alt = "#3A2C46"    # hover backgrounds and alternate list rows
+text        = "#F3E9F7"    # normal text
+text_muted  = "#B7A6C2"    # secondary text, disabled items, column headers
+accent      = "#FF8A3D"    # highlights: selection, seek progress, focused tab
+accent_text = "#1C1020"    # text drawn on top of the accent colour
+border      = "#4A3A57"    # frames around inputs, lists, menus
+video       = "#000000"    # behind the video (letterbox bars)
+seek_groove = "#4F3E5E"    # unplayed part of the seek bar
+seek_played = ""           # played part (empty = accent)
+seek_handle = "#FFD0B0"    # the round knob (empty = accent)
+focus       = ""           # keyboard focus outline (empty = accent)
+danger      = "#FF6B6B"    # errors, failed jobs
+
+# ---------------------------------------------------------------------------
+[font]
+family = ""                # e.g. "Segoe UI" or "Inter"; empty = system default
+size = 9.5                 # points (6-30)
+
+[shape]
+radius = 10                # corner rounding in pixels (0 = square, max 30)
+border_width = 1           # border thickness in pixels (0-6)
+
+# ---------------------------------------------------------------------------
+# Icons: "rounded" (filled), "outline" (line icons) or "square" (sharp corners).
+# Or the name of a folder next to this file containing your own SVGs:
+#   play.svg pause.svg stop.svg prev.svg next.svg volume.svg muted.svg
+#   playlist.svg fullscreen.svg fullscreen_exit.svg settings.svg
+# (viewBox 0 0 24 24; write "currentColor" where the icon colour should go).
+# Any icon missing from your folder falls back to "rounded".
+# ---------------------------------------------------------------------------
+[icons]
+set = "rounded"
+color = ""                 # empty = the "text" colour
+size = 20                  # pixels (12-48)
+
+# ---------------------------------------------------------------------------
+# Control bar: which controls appear, left to right. Leave one out to hide it.
+# Available: play stop prev next time spacer speed playlist mute volume
+#            fullscreen settings
+# "spacer" is the stretchy gap (and the handle for moving a borderless window).
+# ---------------------------------------------------------------------------
+[controls]
+layout = ["prev", "play", "next", "stop", "time", "spacer", "speed", "playlist",
+          "mute", "volume", "fullscreen", "settings"]
+
+# ---------------------------------------------------------------------------
+[seekbar]
+height = 5                 # groove thickness in pixels (1-30)
+handle = "circle"          # "circle", "bar" or "none"
+handle_size = 14           # knob size in pixels (0-40)
+
+# ---------------------------------------------------------------------------
+# Advanced: extra Qt stylesheet (QSS) rules, applied after Flicker's own.
+# See https://doc.qt.io/qt-6/stylesheet-reference.html
+# Useful object names: #ControlBar #SeekBar #EmptyState #FullscreenBar
+#                      #SeekPreview #VideoSurface
+# ---------------------------------------------------------------------------
+[stylesheet]
+file = ""                  # e.g. "extra.qss" (a file next to this one)
+inline = """
+QWidget#ControlBar { border-top: 1px solid #4A3A57; }
+"""

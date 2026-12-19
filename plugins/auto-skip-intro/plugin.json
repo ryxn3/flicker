@@ -1,0 +1,10 @@
+{
+  "id": "auto-skip-intro",
+  "name": "Auto-skip Intro",
+  "version": "1.1.0",
+  "author": "Flicker",
+  "description": "Skips the intro of every episode in a folder. While an intro ends, press Ctrl+Shift+I (or Tools > Plugins > Auto-skip Intro) and Flicker skips to that point in every file of the folder from then on.",
+  "min_flicker_version": "0.1",
+  "permissions": [],
+  "entry": "main.py"
+}

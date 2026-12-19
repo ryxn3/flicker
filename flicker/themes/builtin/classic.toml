@@ -1,0 +1,60 @@
+# Classic - a simple, slightly retro look inspired by older desktop players:
+# silver bevelled controls, square corners and a navy selection colour.
+[theme]
+name = "Classic"
+author = "Flicker"
+description = "Silver, square and bevelled, like desktop players from the early 2000s."
+dark = false
+
+[colors]
+window      = "#D4D0C8"
+surface     = "#FFFFFF"
+surface_alt = "#E8E6E1"
+text        = "#000000"
+text_muted  = "#505050"
+accent      = "#0A246A"
+accent_text = "#FFFFFF"
+border      = "#808080"
+video       = "#000000"
+seek_groove = "#A8A49C"
+seek_played = "#0A246A"
+seek_handle = "#F0EEE9"
+focus       = "#0A246A"
+danger      = "#B00000"
+
+[font]
+family = "Tahoma"
+size = 9
+
+[shape]
+radius = 0
+
+[icons]
+set = "square"
+color = "#1A1A1A"
+
+[controls]
+layout = ["play", "prev", "stop", "next", "spacer", "time", "playlist", "fullscreen",
+          "mute", "volume", "settings"]
+
+[seekbar]
+height = 6
+handle = "bar"
+handle_size = 18
+
+[stylesheet]
+inline = """
+QPushButton {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #FFFFFF, stop:1 #C8C4BC);
+    border: 1px solid #6E6E6E;
+}
+QPushButton:pressed { background: #C0BCB4; }
+QToolButton:hover { background: #E8E6E1; border: 1px solid #808080; }
+QMenuBar { background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #F0EEE9, stop:1 #D4D0C8); }
+QWidget#ControlBar {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #ECE9E3, stop:1 #C9C5BD);
+    border-top: 1px solid #FFFFFF;
+}
+QSlider#SeekBar::handle:horizontal { border: 1px solid #6E6E6E; }
+QTabBar::tab:selected { background: #FFFFFF; }
+"""

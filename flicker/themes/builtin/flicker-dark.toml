@@ -1,0 +1,25 @@
+# Flicker Dark - the default theme. See THEMES.md for every option.
+[theme]
+name = "Flicker Dark"
+author = "Flicker"
+description = "Dark gray with a warm amber accent. Easy on the eyes in a dark room."
+dark = true
+
+[colors]
+window      = "#1F1F21"
+surface     = "#2A2A2D"
+surface_alt = "#333337"
+text        = "#ECECEC"
+text_muted  = "#9A9A9F"
+accent      = "#F5A623"
+accent_text = "#1A1A1A"
+border      = "#3C3C41"
+video       = "#000000"
+seek_groove = "#4A4A50"
+danger      = "#E5534B"
+
+[shape]
+radius = 6
+
+[icons]
+set = "rounded"

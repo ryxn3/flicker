@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Flicker (monochrome)</title>
+  <!-- One colour, for the system tray and other single-colour places. The flame is
+       cut out of the triangle (even-odd fill), so the background shows through.
+       Drawn in white; scripts/make_icons.py also makes a black copy for light
+       taskbars. Uses the small-size geometry because tray icons are 16-24 px. -->
+  <path fill="#FFFFFF" fill-rule="evenodd"
+        d="M96 92 L96 420 A44 44 0 0 0 160.7 458.8 L468.7 294.8
+           A44 44 0 0 0 468.7 217.2 L160.7 53.2 A44 44 0 0 0 96 92 Z
+           M227 143
+           C 249 199, 322 238, 320 309
+           C 317 363, 276 395, 229 395
+           C 183 395, 144 363, 146 312
+           C 149 273, 173 251, 188 221
+           C 195 251, 210 268, 229 273
+           C 217 231, 212 187, 227 143 Z"/>
+</svg>

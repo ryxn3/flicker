@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Flicker (small sizes)</title>
+  <!-- The logo tuned for 16-32 px (taskbar, title bar, file icons): the triangle
+       fills more of the square and the flame is about 20 % bigger, so both survive
+       being drawn with only a few hundred pixels. Same shapes and colours. -->
+  <path fill="#F5A623"
+        d="M96 92 L96 420 A44 44 0 0 0 160.7 458.8 L468.7 294.8
+           A44 44 0 0 0 468.7 217.2 L160.7 53.2 A44 44 0 0 0 96 92 Z"/>
+  <path fill="#FFF3DA"
+        d="M227 143
+           C 249 199, 322 238, 320 309
+           C 317 363, 276 395, 229 395
+           C 183 395, 144 363, 146 312
+           C 149 273, 173 251, 188 221
+           C 195 251, 210 268, 229 273
+           C 217 231, 212 187, 227 143 Z"/>
+</svg>

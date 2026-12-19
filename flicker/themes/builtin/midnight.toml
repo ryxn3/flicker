@@ -1,0 +1,30 @@
+# Midnight - near-black for OLED screens, with a cool blue accent.
+[theme]
+name = "Midnight"
+author = "Flicker"
+description = "Near-black (OLED friendly) with a cool blue accent and line icons."
+dark = true
+
+[colors]
+window      = "#050507"
+surface     = "#0E0F14"
+surface_alt = "#171922"
+text        = "#E6E9F0"
+text_muted  = "#8B93A7"
+accent      = "#4DA3FF"
+accent_text = "#06121F"
+border      = "#1F2230"
+video       = "#000000"
+seek_groove = "#262A38"
+danger      = "#FF6B6B"
+
+[shape]
+radius = 8
+
+[icons]
+set = "outline"
+
+[seekbar]
+height = 3
+handle = "circle"
+handle_size = 10

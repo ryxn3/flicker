@@ -1,0 +1,11 @@
+{
+  "id": "sleep-timer",
+  "name": "Sleep Timer",
+  "version": "1.1.0",
+  "author": "Flicker",
+  "description": "Pause or stop playback after a chosen time. Use the moon button on the control bar, Tools > Plugins > Sleep Timer, the right-click menu, or press Ctrl+Shift+Z.",
+  "min_flicker_version": "0.1",
+  "permissions": [],
+  "entry": "main.py",
+  "icon": "icon.svg"
+}

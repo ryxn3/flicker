@@ -1,0 +1,4 @@
+LIBRARY FlickerShell
+EXPORTS
+    DllGetClassObject PRIVATE
+    DllCanUnloadNow   PRIVATE

@@ -1,0 +1,11 @@
+{
+  "id": "bookmarks",
+  "name": "Bookmarks",
+  "version": "1.0.0",
+  "author": "Flicker",
+  "description": "Save named moments in any file and jump back to them. Adds a bookmark button to the control bar, a Bookmarks tab next to the playlist, a right-click (and circular menu) item and Ctrl+Shift+B.",
+  "min_flicker_version": "0.1",
+  "permissions": [],
+  "entry": "main.py",
+  "icon": "icon.svg"
+}
